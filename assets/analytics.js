@@ -98,14 +98,14 @@
  function showChoice(focus=false){
   if(panel){if(focus)panel.querySelector('button')?.focus();return;}
   panel=document.createElement('aside');panel.setAttribute('role','region');panel.setAttribute('aria-label','Optional site analytics');
-  Object.assign(panel.style,{position:'fixed',bottom:'16px',left:'16px',right:'16px',maxWidth:'660px',margin:'auto',zIndex:'1000',padding:'18px',border:'1px solid #bdcdd9',borderRadius:'7px',background:'#fff',color:'#243246',boxShadow:'0 4px 24px #24324624',font:'13px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif'});
-  const p=document.createElement('p');p.style.margin='0 0 12px';
-  p.textContent=disabled?'Your privacy signal is enabled. Optional analytics is off.':'May I collect optional visit analytics? With your permission, I store your IP, approximate location, browser/device details, a random visitor ID, visit times, active time, scroll depth and link clicks. No analytics is sent before you accept. ';
-  if(!disabled){const more=document.createElement('a');more.href='/privacy.html';more.textContent='Privacy details';p.append(more);}
+  Object.assign(panel.style,{position:'fixed',bottom:'12px',left:'auto',right:'12px',width:'calc(100% - 24px)',maxWidth:'330px',margin:'0',zIndex:'1000',padding:'12px',border:'1px solid #bdcdd9',borderRadius:'7px',background:'#fff',color:'#243246',boxShadow:'0 4px 24px #24324624',font:'12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif'});
+  const p=document.createElement('p');p.style.margin='0 0 9px';
+  p.textContent=disabled?'Your privacy signal is enabled. Optional analytics is off.':'This site uses browser storage for optional analytics. ';
+  if(!disabled){const more=document.createElement('a');more.href='/privacy.html';more.textContent='Privacy';p.append(more);}
   panel.append(p);
-  const buttons=document.createElement('div');Object.assign(buttons.style,{display:'flex',flexWrap:'wrap',gap:'10px'});
-  const button=(label,handler)=>{const b=document.createElement('button');b.type='button';b.textContent=label;Object.assign(b.style,{font:'inherit',padding:'7px 14px',border:'1px solid #bdcdd9',borderRadius:'4px',background:'#f4f7fa',color:'#243246',cursor:'pointer'});b.addEventListener('click',handler);buttons.append(b);};
-  if(!disabled){button('Accept analytics',()=>choose(true));button('Reject analytics',()=>choose(false));
+  const buttons=document.createElement('div');Object.assign(buttons.style,{display:'flex',flexWrap:'wrap',gap:'8px'});
+  const button=(label,handler)=>{const b=document.createElement('button');b.type='button';b.textContent=label;Object.assign(b.style,{font:'inherit',padding:'5px 12px',border:'1px solid #bdcdd9',borderRadius:'4px',background:'#f4f7fa',color:'#243246',cursor:'pointer'});b.addEventListener('click',handler);buttons.append(b);};
+  if(!disabled){button('Accept',()=>choose(true));button('Reject',()=>choose(false));
    if(visitor){button('Delete my recorded visits',()=>{const body=JSON.stringify({visit_id:visit,visitor_id:visitor});stop();void fetch(ENDPOINT+'/v1/forget',{method:'POST',body,headers:{'Content-Type':'text/plain'},credentials:'omit',referrerPolicy:'no-referrer'}).then(r=>{if(r.ok){choose(false);}else{p.textContent='Deletion could not be confirmed. Please retry or contact arajabi@aut.ac.ir. Optional analytics is now stopped.';}}).catch(()=>{p.textContent='Deletion could not be confirmed. Please retry or contact arajabi@aut.ac.ir. Optional analytics is now stopped.';});});}
   }else button('Close',()=>choose(false));
   panel.append(buttons);document.body.append(panel);if(focus)buttons.querySelector('button')?.focus();
