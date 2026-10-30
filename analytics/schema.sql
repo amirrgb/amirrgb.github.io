@@ -23,3 +23,6 @@ INSERT OR REPLACE INTO analytics_config VALUES ('schema_version','1');
 INSERT OR REPLACE INTO analytics_config VALUES ('site','https://amirrgb.github.io');
 INSERT OR REPLACE INTO analytics_config VALUES ('retention','No automatic expiry; retained until owner deletion or visitor deletion request');
 INSERT OR REPLACE INTO analytics_config VALUES ('consent_version','2026-10-30.v1');
+
+CREATE TABLE IF NOT EXISTS page_counts (day TEXT PRIMARY KEY, page_views INTEGER NOT NULL DEFAULT 0);
+INSERT OR REPLACE INTO analytics_config VALUES ('anonymous_mode','Default daily page-view totals only; no individual records, IP, visitor ID, referrer, device or location are stored in page_counts. Reject/GPC/DNT skip optional counting.');

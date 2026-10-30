@@ -1,4 +1,4 @@
-/* First-party, opt-in analytics. No collection request before acceptance. */
+/* Unlinked daily page counts; detailed first-party analytics requires explicit acceptance. */
 (() => {
  'use strict';
  const ENDPOINT='https://amirrajabi-site-analytics.amirrgb369.workers.dev';
@@ -100,7 +100,7 @@
   panel=document.createElement('aside');panel.setAttribute('role','region');panel.setAttribute('aria-label','Optional site analytics');
   Object.assign(panel.style,{position:'fixed',bottom:'12px',left:'auto',right:'12px',width:'calc(100% - 24px)',maxWidth:'330px',margin:'0',zIndex:'1000',padding:'12px',border:'1px solid #bdcdd9',borderRadius:'7px',background:'#fff',color:'#243246',boxShadow:'0 4px 24px #24324624',font:'12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif'});
   const p=document.createElement('p');p.style.margin='0 0 9px';
-  p.textContent=disabled?'Your privacy signal is enabled. Optional analytics is off.':'This site uses browser storage for optional analytics. ';
+  p.textContent=disabled?'Your privacy signal is enabled. Optional analytics is off.':'This site records anonymous visit counts. Detailed analytics is optional. ';
   if(!disabled){const more=document.createElement('a');more.href='/privacy.html';more.textContent='Privacy';p.append(more);}
   panel.append(p);
   const buttons=document.createElement('div');Object.assign(buttons.style,{display:'flex',flexWrap:'wrap',gap:'8px'});
@@ -115,4 +115,8 @@
  const choice=read(KEY);
  if(!disabled&&choice?.version===VERSION&&choice.expires>Date.now()){if(choice.accepted===true)start();}
  else if(!disabled)showChoice();
+ // An unlinked daily counter. No browser/visitor metadata or identifier is sent.
+ if(!disabled && !(choice?.version===VERSION && choice.expires>Date.now() && choice.accepted===false)) {
+  void fetch(ENDPOINT+'/v1/count',{method:'POST',body:'{}',headers:{'Content-Type':'text/plain;charset=UTF-8'},credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+ }
 })();

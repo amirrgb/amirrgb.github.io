@@ -41,7 +41,7 @@ export default {
  async fetch(request,env) {
   const url=new URL(request.url), allowed=request.headers.get('Origin')===SITE;
   if(url.pathname==='/health'&&request.method==='GET')return response(204);
-  if(url.pathname!=='/v1/collect'&&url.pathname!=='/v1/forget')return response(404,allowed);
+  if(url.pathname!=='/v1/collect'&&url.pathname!=='/v1/forget'&&url.pathname!=='/v1/count')return response(404,allowed);
   if(!allowed)return response(403);
   if(request.method==='OPTIONS')return response(204,true);
   if(request.method!=='POST')return response(405,true);
@@ -51,6 +51,11 @@ export default {
    const ip=text(request.headers.get('CF-Connecting-IP'),64);
    if(!(await env.RATE.limit({key:ip||'unknown'})).success)return response(429,true);
    let data; try{data=await boundedJson(request);}catch{return response(400,true);}
+   if(url.pathname==='/v1/count') {
+    if(!data || typeof data!=='object' || Array.isArray(data) || Object.keys(data).length!==0)return response(400,true);
+    await env.DB.prepare('INSERT INTO page_counts(day,page_views) VALUES(?,1) ON CONFLICT(day) DO UPDATE SET page_views=page_views+1').bind(new Date().toISOString().slice(0,10)).run();
+    return response(204,true);
+   }
    if(!data||!UUID.test(data.visit_id)||!UUID.test(data.visitor_id))return response(400,true);
    if(url.pathname==='/v1/forget') {
     await env.DB.batch([

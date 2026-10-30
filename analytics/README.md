@@ -15,12 +15,14 @@ No public dashboard or GET endpoint exposes visitor records.
 Start with aggregated reports. Return raw IP addresses only when needed and explicitly requested.
 
 API: POST /accounts/ACCOUNT_ID/d1/database/DATABASE_ID/query
-Use parameterized SQL. The live tables are visits, events and analytics_config.
+Use parameterized SQL. The live tables are page_counts, visits, events and analytics_config.
 Filter `is_test=0`; dates are UTC ISO 8601. Convert to Asia/Tehran when requested.
 
 Examples:
 
 ```sql
+SELECT day,page_views FROM page_counts ORDER BY day DESC;
+
 SELECT substr(first_seen,1,10) AS day, count(*) AS visits,
  count(DISTINCT visitor_id) AS browsers,
  round(avg(active_ms)/1000.0,1) AS avg_active_seconds,
@@ -42,7 +44,7 @@ GROUP BY e.section ORDER BY views DESC;
 ```
 
 ## Consent and retention
-No collection before explicit acceptance. Reject and GPC/DNT disable collection.
+Before explicit acceptance, only page_counts is incremented once per page load (date + total, no individual record or identifier). Detailed visits/events require explicit acceptance. Reject and GPC/DNT disable further optional collection. Never describe inactivity as consent.
 No automatic database expiry or deletion schedule, per owner instruction.
 Preference is renewed after 180 days; records themselves do not expire.
 A visitor can withdraw or delete visits matching their random visitor ID from the footer Privacy control.
@@ -54,13 +56,14 @@ allowlisted events/sections/targets; bounded field sizes; parameterized D1 state
 rate-limit binding; no client credential and no public analytics read route.
 IDs and client metrics are untrusted, not identity proof. Origin headers can be spoofed outside browsers.
 No raw form inputs, fingerprinting, complete referrer URLs or query strings are stored.
+Anonymous counter route /v1/count accepts only an empty object and writes only the UTC day + counter. Rate-limiting may transiently use the incoming IP at Cloudflare; IP is not written to page_counts.
 Console errors contain no raw request data. Invocation logs disabled.
 No third-party JS dependency is loaded.
 
 Click on CV means link interaction, not a verified completed download.
 Elapsed time includes inactive/background time; visible time excludes hidden time;
 active time is approximate visible+focused+recent input time.
-Only consenting observable visits are counted; last messages can be lost.
+Detailed visits/events cover only consenting observable visits. page_counts is a separate unlinked page-load total; it is not unique visitors and may include bots/reloads. Last messages can be lost.
 
 ## Deployment
 Worker source: worker.js
