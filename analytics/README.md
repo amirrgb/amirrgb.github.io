@@ -76,3 +76,8 @@ Privacy notice and a compact consent control are the only intentional visible ad
 Tests: Worker validation tests and simulated client consent tests were run in memory;
 a real consenting synthetic visit was accepted by the live Worker and verified in D1.
 Synthetic records are flagged is_test=1 or removed.
+
+## Privacy UI verification (31 October 2026)
+Banner spans viewport minus 12 px on each side. Manage Cookies includes a sliders icon; Accept uses the dark site color. No Necessary only action is shown. Manage opens a native accessible dialog with separate anonymous/detailed controls, save, reject-optional and deletion actions.
+Desktop 1440 px: banner width 1416 px. Mobile 375 px: banner width 351 px.
+Browser-rendered tests verified icon, labels, no pre-consent visitor ID, anonymous empty-payload-only default, rejection, re-opening preferences, and explicit acceptance enabling details. Test transport was mocked so these UI tests did not write personal or synthetic visits to production.
